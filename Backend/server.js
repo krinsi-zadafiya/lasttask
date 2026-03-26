@@ -16,3 +16,15 @@ app.use('/', usersRouter);
 app.listen(3001, () => {
     console.log("Backend running port 3001");
 });
+
+
+
+// const express = require("express");
+// const jwt = require("jsonwebtoken");
+
+// const app = express();
+
+// // your route
+
+
+// app.listen(5000);

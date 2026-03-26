@@ -18,7 +18,7 @@ const Login = () => {
 
             const token = response.data.token;
             localStorage.setItem('token', token);
-
+             localStorage.setItem('isLoggedIn', 'true');
             navigate('/home')
         } catch (error) {
             alert(error.response?.data?.message || error.message);

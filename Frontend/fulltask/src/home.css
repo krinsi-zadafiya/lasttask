@@ -1,0 +1,24 @@
+.editform {
+  text-align:left;
+  display: block;
+  
+;
+}
+.addform {
+  text-align: left;
+  display: block;
+}
+
+
+#name{
+  margin-bottom: 10px;
+  width:280px;
+}
+#category{
+  margin-bottom: 10px;
+  width:280px;
+}
+#price{
+  margin-bottom: 10px;
+  width:280px;
+}

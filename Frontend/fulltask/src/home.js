@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Button } from 'primereact/button';
-// import { InputText } from 'primereact/inputtext';
+import { InputText } from 'primereact/inputtext';
 import axios from "axios";
-
+import './home.css';
 
 function Home() {
     const [users, setUsers] = useState([]);
@@ -12,7 +12,11 @@ function Home() {
         foodtype: "",
         price: ""
     });
-
+    const [adddata, setadddata] = useState({
+        name: "",
+        foodtype: "",
+        price: ""
+    })
 
     const handleEditClick = (user) => {
         setEditData({
@@ -23,18 +27,19 @@ function Home() {
         setEditId(user.id);
     };
 
-    // const addfood = async () => {
-    //     try {
-    //         const res = await axios.post('http://localhost:3001/addfood', editData);
+    const addfood = async () => {
+        try {
+            const res = await axios.post(
+                `http://localhost:3001/addfood/`,
+                adddata
+            );
+            setadddata(prevUsers => [...prevUsers, res.data]);
 
-    //         setUsers({ ...users, [res.data.id]: res.data });
-    //         alert('Add successfully');
-    //     } catch (err) {
-    //         console.error(err);
-    //         alert('Failed to add food');
-    //     }
-    // }
-
+            alert("insert data successfully");
+        } catch (err) {
+            console.error(err);
+        }
+    }
 
     const updateitem = async (id) => {
         try {
@@ -42,7 +47,6 @@ function Home() {
                 `http://localhost:3001/updatefood/${id}`,
                 editData
             );
-
             setUsers(prevUsers =>
                 prevUsers.map(user =>
                     user.id === id ? { ...user, ...editData } : user
@@ -54,7 +58,6 @@ function Home() {
             console.error(err);
         }
     };
-
 
 
     const deleteitem = async (id) => {
@@ -80,66 +83,120 @@ function Home() {
             <div className="header">
                 <h1>Home Page </h1>
             </div>
-            <h1>Food List</h1>
 
-            <table border="1" cellPadding="10" >
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Categories</th>
-                        <th>Price</th>
-                        <th colSpan="2">Opeartion</th>
+            <div className="showdata">
+                <h1>Food List</h1>
 
-                    </tr>
-                </thead>
+                <table border="1" cellPadding="10" >
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Categories</th>
+                            <th>Price</th>
+                            <th colSpan="2">Opeartion</th>
 
-                <tbody>
-                    {Array.isArray(users) &&
-                        users.map(user => (
-                            <tr key={user.id}>
-                                <td>{user.id}</td>
-                                <td>{user.name}</td>
-                                <td>{user.foodtype}</td>
-                                <td>{user.price}</td>
-                                <td>{<Button onClick={() => handleEditClick(user)}>Update</Button>}</td>
-                                <td>{<Button onClick={() => deleteitem(user.id)} >Delete</Button>}</td>
-                            </tr>
-                        ))}
-                </tbody>
-            </table>
-            <input
-                type="text"
-                placeholder="Name"
-                value={editData.name}
-                onChange={(e) =>
-                    setEditData({ ...editData, name: e.target.value })
-                }
-            />
+                        </tr>
+                    </thead>
 
-            <input
-                type="text"
-                placeholder="Category"
-                value={editData.foodtype}
-                onChange={(e) =>
-                    setEditData({ ...editData, foodtype: e.target.value })
-                }
-            />
+                    <tbody>
+                        {Array.isArray(users) &&
+                            users.map(user => (
+                                <tr key={user.id}>
+                                    <td>{user.id}</td>
+                                    <td>{user.name}</td>
+                                    <td>{user.foodtype}</td>
+                                    <td>{user.price}</td>
+                                    <td>{<Button onClick={() => handleEditClick(user)}>Update</Button>}</td>
+                                    <td>{<Button onClick={() => deleteitem(user.id)} >Delete</Button>}</td>
+                                </tr>
+                            ))}
+                    </tbody>
+                </table>
+            </div>
 
-            <input
-                type="number"
-                placeholder="Price"
-                value={editData.price}
-                onChange={(e) =>
-                    setEditData({ ...editData, price: e.target.value })
-                }
-            />
-            <td>
-                <Button onClick={() => updateitem(editId)}>Save</Button>
-            </td>
-            <td>
-                {/* <Button onDoubleClick={addfood()}>Create</Button> */}
-            </td>
+            <div className="operation" >
+                <form className="editform">
+                    <h1>Update food</h1>
+
+                    <div>
+                        <InputText
+                            id="name"
+                            type="text"
+                            placeholder="Name"
+                            value={editData.name}
+                            onChange={(e) =>
+                                setEditData({ ...editData, name: e.target.value })
+                            }
+                        />
+                    </div>
+                    <div>
+                        <InputText
+                            id="category"
+                            type="text"
+                            placeholder="Category"
+                            value={editData.foodtype}
+                            onChange={(e) =>
+                                setEditData({ ...editData, foodtype: e.target.value })
+                            }
+                        />
+                    </div>
+                    <div>
+                        <InputText
+                            id="price"
+                            type="number"
+                            placeholder="Price"
+                            value={editData.price}
+                            onChange={(e) =>
+                                setEditData({ ...editData, price: e.target.value })
+                            }
+                        />
+                    </div>
+                    <div>
+                        <Button onClick={() => updateitem(editId)}>Updated</Button>
+                    </div>
+                </form>
+
+                <form className="addform">
+                    <h1>Add food</h1>
+                    <div>
+                        <InputText
+                            id="name"
+                            type="text"
+                            placeholder="Name"
+                            value={adddata.name}
+                            onChange={(e) =>
+                                setadddata({ ...adddata, name: e.target.value })
+                            }
+                        />
+                    </div>
+                    <div>
+                        <InputText
+                            id="category"
+                            type="text"
+                            placeholder="Category"
+                            value={adddata.foodtype}
+                            onChange={(e) =>
+                                setadddata({ ...adddata, foodtype: e.target.value })
+                            }
+                        />
+                    </div>
+                    <div>
+                        <InputText
+                            id="price"
+                            type="number"
+                            placeholder="Price"
+                            value={adddata.price}
+                            onChange={(e) =>
+                                setadddata({ ...adddata, price: e.target.value })
+                            }
+                        />
+                    </div>
+                    <div>
+                        <Button onClick={() => addfood()}>Add food</Button>
+                    </div>
+                </form>
+            </div>
         </div>
     );
 }

@@ -8,7 +8,6 @@ app.use(express.json());
 const apiKey = process.env.PGSECRETKEY;
 
 
-
 router.post('/register', async (req, resp) => {
     const { name, email, password } = req.body
     if (!name || !email || !password) {
@@ -48,7 +47,9 @@ router.post('/login', async (req, resp) => {
 
     //  resp.json({ user: { id: userdata.id, name: userdata.name, email: userdata.email } });
 
-    jwt.sign({ userdata }, apiKey, { expiresIn: "300s" }, (err, token) => {
+    console.log("🚀 ~ userdata:", userdata);
+
+    jwt.sign({ id: userdata.id }, apiKey, { expiresIn: "300s" }, (err, token) => {
         resp.json({ token })
     })
 })
@@ -61,13 +62,14 @@ function verifytoken(req, resp, next) {
         const token = bearer[1];
         req.token = token;
         next();
+
     } else {
         resp.json({
             message: "token is not vaild."
         })
     }
-}
 
+}
 
 router.post('/home', verifytoken, (req, resp) => {
     jwt.verify(req.token, apiKey, (err, authdata) => {
@@ -81,16 +83,23 @@ router.post('/home', verifytoken, (req, resp) => {
     })
 })
 
+app.get('food/:userId', async (req, res) => {
+    const { userId } = req.params;
+    const result = await pool.query('SELECT * FROM food WHERE user_id = $1', [userId]);
+    res.json(result.rows);
+});
+
 
 router.get('/food', (req, resp) => {
     const get_data = 'select * from food';
     pool.query(get_data, (err, result) => {
-        return resp.send(result.rows)
+        return resp.send(result.rows[0])
     })
 })
 
 
-router.post('/addfood', async (req, resp) => {
+router.post('/addfood', (req, resp) => {
+
     const { name, foodtype, price } = req.body
     if (!name || !foodtype || !price) {
         return resp.status(400).json({ message: "please provide all feilds." })
@@ -125,6 +134,5 @@ router.delete('/deletefood/:id', async (req, resp) => {
         return resp.json({ message: "you deleted food items" }, result)
     })
 })
-
 
 module.exports = router;     

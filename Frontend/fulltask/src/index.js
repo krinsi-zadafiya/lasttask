@@ -9,7 +9,8 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import 'primereact/resources/primereact.min.css';
 import Nav from './Nav.js';
 import Home from './home';
-
+import ProtectedRoute from './ProtectedRoute.js';
+import Logout from './logout.js';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -21,10 +22,13 @@ root.render(
       <Routes>
         <Route path='/App' element={<App />}></Route>
         <Route path='/login' element={<Login />}></Route>
-        <Route path='/home' element={<Home />}></Route>
+        <Route path='/logout' element={<Logout />}></Route>
+
+        <Route element={<ProtectedRoute isAuthenticated={Login} />}>
+          <Route path="/home" element={<Home />} />
+        </Route>
+        
       </Routes>
- 
     </BrowserRouter>
   </React.StrictMode>
-
 );
